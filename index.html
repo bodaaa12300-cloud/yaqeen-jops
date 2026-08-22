@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شركة يقين للتوريدات العمومية</title>
+    <!-- Tailwind CSS لتصميم فخم وعصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white min-h-screen flex flex-col items-center justify-between p-4 selection:bg-blue-500 selection:text-white">
+
+    <!-- الهيدر الرئيسي -->
+    <div class="max-w-3xl w-full mx-auto pt-6 pb-4 text-center">
+        <div class="inline-block bg-blue-500/10 border border-blue-500/30 px-4 py-1.5 rounded-full text-blue-400 text-xs font-semibold mb-3">
+            ✨ البوابة الرسمية للتوظيف
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+            شركة يقين للتوريدات العمومية
+        </h1>
+        <p class="text-slate-400 text-sm md:text-base">اختر القسم المناسب وتصفح أحدث الوظائف المتاحة بكل سهولة</p>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-3xl w-full mx-auto space-y-6">
+        
+        <!-- تنبيه هام -->
+        <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl text-amber-300 text-sm leading-relaxed flex items-start gap-3 shadow-lg">
+            <span class="text-xl">⚠️</span>
+            <div>
+                <strong class="block font-bold mb-0.5">تنبيه هام لكل المتقدمين:</strong>
+                يرجى أخذ سكرين شوت (لقطة شاشة) للوظيفة المطلوبة، والتوجيه فوراً لتأكيد الحجز عبر الواتساب!
+            </div>
+        </div>
+
+        <!-- أزرار الأقسام -->
+        <div class="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-slate-800 shadow-xl">
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 px-1">أقسام الوظائف:</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="filterJobs('وظائف الأمن')" id="btn-وظائف الأمن" class="category-btn bg-slate-800 hover:bg-blue-600 border border-slate-700/80 text-slate-200 py-3 px-3 rounded-xl font-semibold transition-all duration-300 text-sm flex flex-col items-center gap-1 shadow">
+                    <span class="text-lg">🛡️</span> الأمن
+                </button>
+                <button onclick="filterJobs('وظائف البنزينات')" id="btn-وظائف البنزينات" class="category-btn bg-slate-800 hover:bg-blue-600 border border-slate-700/80 text-slate-200 py-3 px-3 rounded-xl font-semibold transition-all duration-300 text-sm flex flex-col items-center gap-1 shadow">
+                    <span class="text-lg">⛽</span> البنزينات
+                </button>
+                <button onclick="filterJobs('وظائف المصانع')" id="btn-وظائف المصانع" class="category-btn bg-slate-800 hover:bg-blue-600 border border-slate-700/80 text-slate-200 py-3 px-3 rounded-xl font-semibold transition-all duration-300 text-sm flex flex-col items-center gap-1 shadow">
+                    <span class="text-lg">🏭</span> المصانع
+                </button>
+                <button onclick="filterJobs('وظائف أخرى')" id="btn-وظائف أخرى" class="category-btn bg-slate-800 hover:bg-blue-600 border border-slate-700/80 text-slate-200 py-3 px-3 rounded-xl font-semibold transition-all duration-300 text-sm flex flex-col items-center gap-1 shadow">
+                    <span class="text-lg">📋</span> أخرى
+                </button>
+            </div>
+        </div>
+
+        <!-- قسم إدارة أستاذة هبة الظاهر للجميع في الواجهة -->
+        <div class="bg-gradient-to-r from-blue-900/40 to-slate-900/80 border border-blue-500/30 p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-3 text-right">
+                <div class="bg-blue-600/20 p-3 rounded-xl border border-blue-500/40 text-blue-400 text-2xl">👩‍💼</div>
+                <div>
+                    <h3 class="font-bold text-blue-300 text-base">بوابة إدارة أستاذة هبة</h3>
+                    <p class="text-slate-400 text-xs">خاص بمسؤول الشركة لإضافة ونشر الإعلانات وإدارتها.</p>
+                </div>
+            </div>
+            <button onclick="checkAdmin()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-xl text-sm transition shadow-lg flex items-center justify-center gap-2">
+                <span>🔐</span> تسجيل دخول الإدارة
+            </button>
+        </div>
+
+        <!-- عرض الوظائف -->
+        <div class="space-y-4">
+            <div id="currentCategoryTitle" class="flex items-center justify-between border-b border-slate-800 pb-2 px-1">
+                <h3 class="text-lg font-bold text-slate-200" id="categoryTitleText">جاري التحميل...</h3>
+                <span id="adminBadge" class="hidden bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs px-2.5 py-1 rounded-full font-semibold">وضع الأدمن مفعل (يظهر زر الحذف)</span>
+            </div>
+
+            <div id="jobsContainer" class="space-y-4">
+                <!-- الوظائف ستظهر هنا ديناميكياً -->
+            </div>
+        </div>
+
+        <!-- لوحة تحكم أستاذة هبة (تظهر حصرياً بعد إدخال الكود) -->
+        <div id="adminPanel" class="hidden bg-slate-900 border-2 border-emerald-500/50 p-6 rounded-2xl shadow-2xl space-y-4 mt-8">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🔓</span>
+                    <h2 class="text-lg font-bold text-emerald-400">لوحة تحكم أستاذة هبة للنشر</h2>
+                </div>
+                <button onclick="logoutAdmin()" class="bg-red-500/20 hover:bg-red-600 text-red-300 hover:text-white py-1.5 px-3 rounded-xl text-xs font-semibold transition border border-red-500/30">تسجيل الخروج</button>
+            </div>
+
+            <form id="jobForm" onsubmit="postJob(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">اختر القسم المستهدف:</label>
+                    <select id="jobCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                        <option value="وظائف الأمن">وظائف الأمن</option>
+                        <option value="وظائف البنزينات">وظائف البنزينات</option>
+                        <option value="وظائف المصانع">وظائف المصانع</option>
+                        <option value="وظائف أخرى">وظائف أخرى</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">تفاصيل الإعلان (قم بعمل لصق / Paste مباشرة):</label>
+                    <textarea id="jobDesc" rows="5" required placeholder="الصق تفاصيل الإعلان هنا بالكامل..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white text-sm focus:outline-none focus:border-emerald-500 transition leading-relaxed"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 py-3 rounded-xl font-bold text-sm transition shadow-lg text-white">
+                    🚀 نشر الإعلان في الموقع فوراً
+                </button>
+            </form>
+        </div>
+
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="max-w-3xl w-full mx-auto mt-12 pt-4 border-t border-slate-900 text-center text-xs text-slate-500">
+        <p>© 2026 شركة يقين للتوريدات العمومية - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <!-- سكربت التشغيل وقاعدة البيانات -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDrbd50Kvz3g09LBaDnCIT3nqHTi6kfmCk",
+            authDomain: "yaqeen-jops.firebaseapp.com",
+            projectId: "yaqeen-jops",
+            storageBucket: "yaqeen-jops.appspot.com",
+            messagingSenderId: "253036070505",
+            appId: "1:253036070505:web:c9b50a8ea4cf987aee84f8",
+            measurementId: "G-8XG1GZFSR9"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        let isAdmin = false;
+
+        // دالة تحويل الأرقام العربية إلى إنجليزية لضمان عدم حدوث خطأ في الكود
+        function normalizeDigits(str) {
+            if (!str) return "";
+            return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+                      .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+        }
+
+        function checkAdmin() {
+            let pinInput = prompt("أدخل كود الإدارة (PIN):");
+            if (pinInput === null) return;
+            
+            let pin = normalizeDigits(pinInput.trim());
+
+            if (pin === "55550") {
+                isAdmin = true;
+                alert("أهلاً بكِ أستاذة هبة! تم تفعيل صلاحيات الأدمن والحذف بنجاح.");
+                document.getElementById('adminPanel').classList.remove('hidden');
+                document.getElementById('adminBadge').classList.remove('hidden');
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                
+                let activeCat = document.getElementById('categoryTitleText').dataset.currentCat || 'وظائف الأمن';
+                filterJobs(activeCat);
+            } else {
+                alert("الكود غير صحيح!");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('adminBadge').classList.add('hidden');
+            alert("تم تسجيل الخروج بنجاح.");
+            
+            let activeCat = document.getElementById('categoryTitleText').dataset.currentCat || 'وظائف الأمن';
+            filterJobs(activeCat);
+        }
+
+        function postJob(e) {
+            e.preventDefault();
+            let category = document.getElementById('jobCategory').value;
+            let desc = document.getElementById('jobDesc').value;
+
+            db.collection("jobs").add({
+                category: category,
+                description: desc,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert("تم نشر الإعلان بنجاح يا أستاذة هبة!");
+                document.getElementById('jobForm').reset();
+                filterJobs(category);
+            }).catch((error) => {
+                alert("حدث خطأ أثناء النشر: " + error.message);
+            });
+        }
+
+        function deleteJob(docId, categoryName) {
+            if (confirm("هل أنت متأكد من حذف هذا الإعلان نهائياً من الموقع؟")) {
+                db.collection("jobs").doc(docId).delete().then(() => {
+                    alert("تم حذف الإعلان بنجاح.");
+                    filterJobs(categoryName);
+                }).catch((error) => {
+                    alert("خطأ أثناء الحذف: " + error.message);
+                });
+            }
+        }
+
+        function filterJobs(categoryName) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'border-blue-500', 'shadow-blue-900/50');
+                btn.classList.add('bg-slate-800');
+            });
+            let activeBtn = document.getElementById('btn-' + categoryName);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-slate-800');
+                activeBtn.classList.add('bg-blue-600', 'border-blue-500', 'shadow-lg');
+            }
+
+            let titleEl = document.getElementById('categoryTitleText');
+            titleEl.innerText = `إعلانات قسم: ${categoryName}`;
+            titleEl.dataset.currentCat = categoryName;
+
+            let container = document.getElementById('jobsContainer');
+            container.innerHTML = `<div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800 text-center text-slate-400 animate-pulse">جاري تحميل الإعلانات...</div>`;
+
+            db.collection("jobs").where("category", "==", categoryName).get().then((querySnapshot) => {
+                if (querySnapshot.empty) {
+                    container.innerHTML = `
+                        <div class="bg-slate-900/40 p-8 rounded-2xl border border-slate-800 text-center text-slate-400">
+                            <span class="text-3xl block mb-2">📭</span>
+                            لا توجد إعلانات متاحة حالياً في هذا القسم.
+                        </div>`;
+                    return;
+                }
+
+                let html = "";
+                querySnapshot.forEach((doc) => {
+                    let job = doc.data();
+                    let docId = doc.id;
+                    
+                    html += `
+                        <div class="bg-slate-900/90 backdrop-blur-md p-6 rounded-2xl border border-slate-800 hover:border-slate-700 transition shadow-xl relative group space-y-4">
+                            <p class="text-slate-100 text-sm sm:text-base whitespace-pre-line leading-relaxed">${job.description}</p>
+                            
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+                                <button onclick="alert('يرجى أخذ سكرين شوت (لقطة شاشة) لهذه الوظيفة والتواصل عبر الواتساب لتأكيد الحجز فوراً!')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition shadow flex items-center gap-1.5">
+                                    <span>📸</span> تأكيد الحجز عبر الواتساب
+                                </button>
+                                
+                                ${isAdmin ? `
+                                    <button onclick="deleteJob('${docId}', '${categoryName}')" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/40 text-xs font-semibold py-2.5 px-4 rounded-xl transition flex items-center gap-1.5 shadow">
+                                        <span>🗑️</span> حذف هذا الإعلان
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }).catch((error) => {
+                container.innerHTML = `<p class="text-red-400 text-center bg-slate-900 p-4 rounded-xl border border-red-500/20">حدث خطأ في تحميل البيانات، تأكد من الاتصال.</p>`;
+            });
+        }
+
+        window.onload = function() {
+            filterJobs('وظائف الأمن');
+        };
+    </script>
+</body>
+</html>
